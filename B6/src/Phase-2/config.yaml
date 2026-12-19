@@ -1,0 +1,39 @@
+# B6 阶段二：按 weights.json 挂载 LoRA 并推理出图
+# 仅推理，不算 CLIP / DINOv2 / FID。
+# 挂载只读 selected_files + best_seen_w，忽略 status=fallback_b4。
+# 推理预读下一行列别：同类不卸载 LoRA，换类才卸载并按新 JSON 挂载。
+# 底模加载与采样配置对齐 tools/v3_sdxl_euler_simple_interactive_inference.py
+
+protocol: B6-ShipLoraHub-RetrieveThenCompose
+phase: 2
+adapt_version: v003
+method: Retrieve-then-Compose
+
+paths:
+  model_dir: /mnt/LData/SDXL_Model/model/stable-diffusion-xl-base-1.0
+  lora_dir: /mnt/LData/SDXL_Model/model/expert_bank_lora
+  weights_dir: /mnt/LData/ShipLoraHub/B6/output/weight
+  prompt_file: /mnt/LData/ShipLoraHub/Data_Prompt/VesselsExperience_prompt_1000.txt
+  output_dir: /mnt/WDData/ShipLoraHub/B6/output
+
+inference:
+  width: 1024
+  height: 1024
+  batch_size: 1
+  loops: 1                 # 推理算法整体循环次数
+  steps: 25
+  guidance: 5.5
+  denoise: 1.0
+  dtype: fp16              # UNet / 文本编码器
+  vae_dtype: fp32          # VAE 解码
+  scheduler: euler
+  timestep_spacing: trailing   # simple
+  seed_bits: 16
+  extra_global_scale: 1.0
+
+negative_prompt: >-
+  lowres, bad anatomy, bad hands, missing fingers, extra fingers, extra digits, fewer digits,
+  cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark,
+  username, blurry, deformed, disfigured, mutated, ugly, duplicate, morbid, mutilated,
+  poorly drawn face, gross proportions, out of frame, text, error, bad composition,
+  cloned face, cartoon, 3d render, painting, drawing, sketch, unnatural skin, plastic skin

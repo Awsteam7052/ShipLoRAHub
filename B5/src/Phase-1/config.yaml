@@ -1,0 +1,99 @@
+# B5 阶段一冻结配置（Few-shot Gradient Tuning Baseline）
+# 阶段二不得修改本文件中的训练协议；若必须改，应升级 train_version 并重跑 20 折。
+
+protocol: B5-Fewshot-FT
+phase: 1
+train_version: v001
+
+paths:
+  data_root: /mnt/LData/ShipLoraHub/Data
+  base_model_dir: /mnt/LData/SDXL_Model/model/stable-diffusion-xl-base-1.0
+  lora_manifest: /mnt/LData/SDXL_Model/model/expert_bank_lora/manifest.json
+  output_root: /mnt/WDData/ShipLoraHub/B5/output-phase1
+  phase2_output_root: /mnt/WDData/ShipLoraHub/B5/output
+  support_dirname: few_shot_support
+  prompts_dirname: Prompts
+  gt_dirname: ground_truth_images
+
+support:
+  n_shots: 5
+  canvas_width: 1024
+  canvas_height: 512
+  pad_color: [255, 255, 255]
+  crop_mode: center
+  image_extensions: [".png", ".jpg", ".jpeg", ".webp"]
+
+train:
+  steps: 150
+  learning_rate: 1.0e-4
+  lr_scheduler: constant
+  warmup_steps: 0
+  batch_size: 1
+  grad_accum: 1
+  optimizer: adamw
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_eps: 1.0e-8
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  seed_base: 20261108
+  gradient_checkpointing: true
+  allow_cpu_offload: false
+  allow_8bit_adam: false
+  unload_vae: true
+  unload_text_encoder: true
+  checkpoint_every: 10
+  nonfinite_grad_patience: 3
+
+lora:
+  rank: 64
+  alpha: 32
+  dropout: 0.0
+  train_unet: true
+  train_text_encoder: false
+  init: default   # A gaussian (std=1/rank), B zeros
+  infer_scale: 1.0
+  expected_module_count: 722
+  target_module_types:
+    - proj_in
+    - proj_out
+    - attn1_to_q
+    - attn1_to_k
+    - attn1_to_v
+    - attn1_to_out_0
+    - attn2_to_q
+    - attn2_to_k
+    - attn2_to_v
+    - attn2_to_out_0
+    - ff_net_0_proj
+    - ff_net_2
+  block_ranges:
+    input_blocks: [4, 8]
+    middle_block: [1, 1]
+    output_blocks: [0, 5]
+    transformer_blocks: [0, 9]
+
+model:
+  dtype: fp16
+  vae_dtype: fp32
+  device: cuda:0
+  variant: null
+  prediction_type: epsilon
+  scheduler: EulerDiscreteScheduler
+  timestep_spacing: trailing
+  use_karras_sigmas: false
+  steps_offset: 0
+  num_train_timesteps: 1000
+  latent_channels: 4
+  vae_scale_factor: 8
+
+# 仅写入指纹，阶段一训练不使用。阶段二推理必须沿用这些值。
+phase2:
+  steps: 25
+  guidance: 5.5
+  denoise: 1.0
+  width: 1024
+  height: 1024
+  batch_size: 1
+  lora_scale: 1.0
+  negative_prompt: "lowres, bad anatomy, bad hands, missing fingers, extra fingers, extra digits, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, deformed, disfigured, mutated, ugly, duplicate, morbid, mutilated, poorly drawn face, gross proportions, out of frame, text, error, bad composition, cloned face, cartoon, 3d render, painting, drawing, sketch, unnatural skin, plastic skin"

@@ -1,0 +1,26 @@
+{
+  "n_timesteps": 16,
+  "lora_scale": 0.2,
+  "selected_lora": {
+    "AircraftCarriers": "ResearchVessels-000011.safetensors",
+    "BulkCarriers": "OilTankers-000018.safetensors",
+    "CarCarriers": "AircraftCarriers-000015.safetensors",
+    "ContainerShips": "BulkCarriers-000015.safetensors",
+    "CruiseShips": "FishingVessels-000008.safetensors",
+    "Destroyers": "Frigates-000020.safetensors",
+    "Dredgers": "FishingVessels-000008.safetensors",
+    "FishingVessels": "ResearchVessels-000011.safetensors",
+    "Frigates": "FishingVessels-000008.safetensors",
+    "OffshoreSupportVessels": "ResearchVessels-000011.safetensors",
+    "OilTankers": "BulkCarriers-000015.safetensors",
+    "PassengerFerry": "CruiseShips-000020.safetensors",
+    "PatrolBoats": "PilotBoats-000011.safetensors",
+    "PilotBoats": "RescueVessels-000012.safetensors",
+    "RecreationalBoats": "PilotBoats-000011.safetensors",
+    "RescueVessels": "PilotBoats-000011.safetensors",
+    "ResearchVessels": "OffshoreSupportVessels-000016.safetensors",
+    "Sailboats": "ResearchVessels-000011.safetensors",
+    "Submarines": "PilotBoats-000011.safetensors",
+    "Tugboats": "RescueVessels-000012.safetensors"
+  }
+}

@@ -1,0 +1,70 @@
+# B4 阶段一冻结配置（LoRA Retrieval Baseline）
+# 阶段二不得修改本文件中的检索协议；若必须改，应升级 selection_version。
+
+protocol: B4-LoRA-Retrieval
+phase: 1
+selection_version: v001
+
+paths:
+  data_root: /mnt/LData/ShipLoraHub/Data
+  lora_dir: /mnt/LData/SDXL_Model/model/expert_bank_lora
+  lora_manifest: /mnt/LData/SDXL_Model/model/expert_bank_lora/manifest.json
+  base_model_dir: /mnt/LData/SDXL_Model/model/stable-diffusion-xl-base-1.0
+  output_root: /mnt/LData/ShipLoraHub/B4/output
+  support_dirname: few_shot_support
+  prompts_dirname: Prompts
+  gt_dirname: ground_truth_images
+
+support:
+  n_shots: 5
+  canvas_width: 1024
+  canvas_height: 512
+  pad_color: [255, 255, 255]
+  crop_mode: center          # 宽度 > 1024 时水平居中裁剪；不缩放
+  image_extensions: [".png", ".jpg", ".jpeg", ".webp"]
+
+retrieval:
+  # 离散训练时间步，不是 25 步推理调度表上的下标
+  timesteps: [150, 350, 600, 850]
+  scheduler_num_train_timesteps: 1000
+  timestep_spacing: trailing
+  use_karras_sigmas: false
+  steps_offset: 0
+  lora_scale: 0.75
+  use_cfg: false             # 检索损失只用 Support 文本条件，不加负向 CFG
+  l1_alpha: 0.0              # B4 不优化权重，不加 L1
+  mse_reduction: mean_elements_then_mean_items
+  noise_seed_base: 20261107
+  relative_gap_epsilon: 1.0e-12
+  tie_break: expert_id_asc
+  require_all_candidates: true
+  expected_candidate_count: 19
+  batch_eval: true           # 将全部 (support, t) 拼成一次 UNet 前向
+  resident_loras: true       # 20 个 LoRA 常驻显存，评测时只切换 enable/disable
+
+# 敏感性分析（--sensitivity）。正式 20 折选择仍用上面的 timesteps 与 lora_scale。
+# 选参不得使用 Test Prompt / Ground Truth / CLIP / FID。
+sensitivity:
+  version: v001
+  t_min: 150
+  t_max: 850
+  timestep_counts: [4, 6, 8, 10]   # 4 = 论文表 [150,350,600,850]；其余等间隔
+  lora_scales: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  selection_primary: nested_holdout_loss_mean
+
+model:
+  dtype: fp16
+  vae_dtype: fp32
+  device: cuda:0
+  variant: null              # null = 按权重文件名自动探测
+  latent_channels: 4
+  vae_scale_factor: 8
+
+# 仅写入指纹，阶段一检索不使用。阶段二推理必须沿用这些值。
+phase2_record_only:
+  steps: 25
+  guidance: 5.5
+  denoise: 1.0
+  width: 1024
+  height: 1024
+  negative_prompt: "lowres, bad anatomy, bad hands, missing fingers, extra fingers, extra digits, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, deformed, disfigured, mutated, ugly, duplicate, morbid, mutilated, poorly drawn face, gross proportions, out of frame, text, error, bad composition, cloned face, cartoon, 3d render, painting, drawing, sketch, unnatural skin, plastic skin"
